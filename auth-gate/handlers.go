@@ -64,33 +64,12 @@ const loginBodyLimit = 1 << 12
 // quoteLog makes a user-provided value safe for one log line. %q alone is not
 // enough: it escapes quotes and backslashes but leaves newlines and other
 // control characters as they are, so a user name containing "\n" would forge a
-// second audit line (say, a result=success after a result=fail). Every control
-// character and non-printable rune becomes a visible escape; the rest is kept
-// as is, inside quotes, so the line stays readable and grep-able.
+// second audit line (say, a result=success after a result=fail). strconv.Quote
+// escapes every control character into a visible escape and keeps readable
+// runes as they are, inside quotes; it is also the sanitizer CodeQL recognises
+// for go/log-injection, so the taint from the request does not reach the log.
 func quoteLog(s string) string {
-	var b strings.Builder
-	b.WriteByte('"')
-	for _, r := range s {
-		switch r {
-		case '"', '\\':
-			b.WriteByte('\\')
-			b.WriteRune(r)
-		case '\n':
-			b.WriteString(`\n`)
-		case '\r':
-			b.WriteString(`\r`)
-		case '\t':
-			b.WriteString(`\t`)
-		default:
-			if r < 0x20 || r == 0x7f {
-				fmt.Fprintf(&b, `\x%02x`, r)
-			} else {
-				b.WriteRune(r)
-			}
-		}
-	}
-	b.WriteByte('"')
-	return b.String()
+	return strconv.Quote(s)
 }
 
 // loginSubmit handles POST /auth/login: JSON {username,password}.

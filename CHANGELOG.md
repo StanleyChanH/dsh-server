@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The login audit log escapes control characters in the user name (`strconv.Quote`). `log`
+  with `%q` leaves newlines alone, so a name containing a newline could forge a second
+  audit line. Found by CodeQL; covers all three outcomes (success, fail, ratelimited).
+
 ## [1.0.0] - 2026-11-29
 
 ### Added
