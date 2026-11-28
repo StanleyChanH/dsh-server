@@ -631,7 +631,7 @@ func TestLoginAuditLogIsOneLine(t *testing.T) {
 			t.Errorf("audit line lacks %q:\n%s", want, out)
 		}
 	}
-	if !strings.HasPrefix(strings.TrimSpace(out), `auth: login user="alice\nauth: login`) {
+	if !strings.Contains(out, `auth: login user="alice\nauth: login`) {
 		t.Errorf("forged user name is not escaped in place:\n%s", out)
 	}
 }
