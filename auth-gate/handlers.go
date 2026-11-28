@@ -98,18 +98,18 @@ func (g *Gate) loginSubmit(w http.ResponseWriter, r *http.Request) {
 
 	ip := clientIP(r)
 	if !g.limiter.Allowed(ip) {
-		log.Printf("auth: login user=%s ip=%s result=ratelimited", quoteLog(cred.Username), ip)
+		log.Printf("auth: login user=%s ip=%s result=ratelimited", quoteLog(cred.Username), quoteLog(ip))
 		http.Error(w, "尝试过多", http.StatusTooManyRequests)
 		return
 	}
 	if !g.users.Check(cred.Username, cred.Password) {
 		g.limiter.Fail(ip)
-		log.Printf("auth: login user=%s ip=%s result=fail", quoteLog(cred.Username), ip)
+		log.Printf("auth: login user=%s ip=%s result=fail", quoteLog(cred.Username), quoteLog(ip))
 		http.Error(w, "凭证不匹配", http.StatusUnauthorized)
 		return
 	}
 
-	log.Printf("auth: login user=%s ip=%s result=success", quoteLog(cred.Username), ip)
+	log.Printf("auth: login user=%s ip=%s result=success", quoteLog(cred.Username), quoteLog(ip))
 	g.limiter.Reset(ip)
 	http.SetCookie(w, &http.Cookie{
 		Name:     sessionCookie,

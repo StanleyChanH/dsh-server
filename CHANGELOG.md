@@ -8,9 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- The login audit log escapes control characters in the user name (`strconv.Quote`). `log`
-  with `%q` leaves newlines alone, so a name containing a newline could forge a second
-  audit line. Found by CodeQL; covers all three outcomes (success, fail, ratelimited).
+- The login audit log quotes both the user name and the client IP (`strconv.Quote`, then
+  `strings.ReplaceAll` for line endings). `log` with `%q` leaves newlines alone, and the
+  IP is the first element of `X-Forwarded-For`, a header the client controls, so either
+  could forge a second audit line. Found by CodeQL; covers all three outcomes
+  (success, fail, ratelimited).
 
 ## [1.0.0] - 2026-11-29
 
