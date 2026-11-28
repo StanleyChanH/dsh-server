@@ -61,6 +61,38 @@ func (g *Gate) loginPage(w http.ResponseWriter, r *http.Request) {
 // unbounded buffer.
 const loginBodyLimit = 1 << 12
 
+// quoteLog makes a user-provided value safe for one log line. %q alone is not
+// enough: it escapes quotes and backslashes but leaves newlines and other
+// control characters as they are, so a user name containing "\n" would forge a
+// second audit line (say, a result=success after a result=fail). Every control
+// character and non-printable rune becomes a visible escape; the rest is kept
+// as is, inside quotes, so the line stays readable and grep-able.
+func quoteLog(s string) string {
+	var b strings.Builder
+	b.WriteByte('"')
+	for _, r := range s {
+		switch r {
+		case '"', '\\':
+			b.WriteByte('\\')
+			b.WriteRune(r)
+		case '\n':
+			b.WriteString(`\n`)
+		case '\r':
+			b.WriteString(`\r`)
+		case '\t':
+			b.WriteString(`\t`)
+		default:
+			if r < 0x20 || r == 0x7f {
+				fmt.Fprintf(&b, `\x%02x`, r)
+			} else {
+				b.WriteRune(r)
+			}
+		}
+	}
+	b.WriteByte('"')
+	return b.String()
+}
+
 // loginSubmit handles POST /auth/login: JSON {username,password}.
 // Order: cap the body -> rate limit (a refusal says nothing about whether the
 // credentials were right) -> check the credentials -> on success, reset the
@@ -82,18 +114,18 @@ func (g *Gate) loginSubmit(w http.ResponseWriter, r *http.Request) {
 
 	ip := clientIP(r)
 	if !g.limiter.Allowed(ip) {
-		log.Printf("auth: login user=%q ip=%s result=ratelimited", cred.Username, ip)
+		log.Printf("auth: login user=%s ip=%s result=ratelimited", quoteLog(cred.Username), ip)
 		http.Error(w, "尝试过多", http.StatusTooManyRequests)
 		return
 	}
 	if !g.users.Check(cred.Username, cred.Password) {
 		g.limiter.Fail(ip)
-		log.Printf("auth: login user=%q ip=%s result=fail", cred.Username, ip)
+		log.Printf("auth: login user=%s ip=%s result=fail", quoteLog(cred.Username), ip)
 		http.Error(w, "凭证不匹配", http.StatusUnauthorized)
 		return
 	}
 
-	log.Printf("auth: login user=%q ip=%s result=success", cred.Username, ip)
+	log.Printf("auth: login user=%s ip=%s result=success", quoteLog(cred.Username), ip)
 	g.limiter.Reset(ip)
 	http.SetCookie(w, &http.Cookie{
 		Name:     sessionCookie,
