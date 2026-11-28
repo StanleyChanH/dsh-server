@@ -626,12 +626,12 @@ func TestLoginAuditLogIsOneLine(t *testing.T) {
 	if n := strings.Count(out, "\n"); n != 1 {
 		t.Fatalf("audit log has %d lines, want exactly 1:\n%s", n, out)
 	}
-	for _, want := range []string{"result=fail", "ip=203.0.113.8", `\\n`, "result=success"} {
+	for _, want := range []string{"result=fail", "ip=203.0.113.8", `\n`, "result=success"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("audit line lacks %q:\n%s", want, out)
 		}
 	}
-	if !strings.HasPrefix(strings.TrimSpace(out), "auth: login user=\"alice\\nauth: login") {
+	if !strings.HasPrefix(strings.TrimSpace(out), `auth: login user="alice\nauth: login`) {
 		t.Errorf("forged user name is not escaped in place:\n%s", out)
 	}
 }
