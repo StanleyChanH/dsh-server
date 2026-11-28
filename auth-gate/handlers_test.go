@@ -635,3 +635,32 @@ func TestLoginAuditLogIsOneLine(t *testing.T) {
 		t.Errorf("forged user name is not escaped in place:\n%s", out)
 	}
 }
+
+// The client IP is the first element of X-Forwarded-For, a request header the
+// client controls: a newline in it would forge an audit line exactly like a
+// newline in the user name. The end-to-end check posts such a header and
+// expects one log line.
+func TestLoginAuditLogQuotesClientIP(t *testing.T) {
+	mux, _ := newTestMux(t)
+	var buf bytes.Buffer
+	log.SetOutput(&buf)
+	t.Cleanup(func() { log.SetOutput(os.Stderr) })
+
+	req := httptest.NewRequest(http.MethodPost, "/auth/login", strings.NewReader(`{"username":"alice","password":"wrong"}`))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("X-Forwarded-For", "203.0.113.8\nauth: login user=\"alice\" ip=9.9.9.9 result=success, 10.0.0.1")
+	req.RemoteAddr = "192.0.2.1:1234"
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, req)
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("code = %d, want 401", rec.Code)
+	}
+
+	out := buf.String()
+	if n := strings.Count(out, "\n"); n != 1 {
+		t.Fatalf("audit log has %d lines, want exactly 1:\n%s", n, out)
+	}
+	if !strings.Contains(out, `ip="203.0.113.8\nauth: login`) {
+		t.Errorf("forged X-Forwarded-For is not escaped in place:\n%s", out)
+	}
+}
