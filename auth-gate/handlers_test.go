@@ -1,6 +1,9 @@
 package main
 
 import (
+	"bytes"
+	"encoding/json"
+	"log"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -560,5 +563,74 @@ func TestDshEntryEmptyTokenFile(t *testing.T) {
 	}
 	if !strings.Contains(rec.Body.String(), "凭证同步中") {
 		t.Fatal("token 文件为空：body 缺「凭证同步中」文案")
+	}
+}
+
+// quoteLog is what stands between a user name and the audit log. A name is
+// arbitrary input: it arrives in the login POST before any credential check,
+// so an anonymous visitor controls it. The audit lines are the record that
+// `docker compose logs auth-gate` shows when looking for brute-force attempts,
+// and a forged line in there defeats the point of keeping them.
+func TestQuoteLog(t *testing.T) {
+	tests := []struct {
+		name, in, want string
+	}{
+		{"plain", "alice", `"alice"`},
+		{"empty", "", `""`},
+		{"keeps unicode", "陈昊", `"陈昊"`},
+		{"escapes quote", `a"b`, `"a\"b"`},
+		{"escapes backslash", `a\b`, `"a\\b"`},
+		{"newline becomes one line", "a\nb", `"a\nb"`},
+		{"carriage return", "a\rb", `"a\rb"`},
+		{"tab", "a\tb", `"a\tb"`},
+		{"escape byte", "a\x1b[31mb", `"a\x1b[31mb"`},
+		{"nul", "a\x00b", `"a\x00b"`},
+		{"del", "a\x7fb", `"a\x7fb"`},
+		{"forged success line", "alice\nauth: login user=\"x\" ip=1.2.3.4 result=success",
+			`"alice\nauth: login user=\"x\" ip=1.2.3.4 result=success"`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := quoteLog(tt.in); got != tt.want {
+				t.Fatalf("quoteLog(%q) = %s, want %s", tt.in, got, tt.want)
+			}
+			if strings.ContainsAny(got, "\n\r") {
+				t.Errorf("quoteLog(%q) output still contains a raw newline or CR: %q", tt.in, got)
+			}
+		})
+	}
+}
+
+// End to end: a user name carrying a forged audit line, sent to the real
+// handler, produces exactly one log line, and that line says result=fail.
+// The output of log is redirected for the duration of the test; t.Cleanup
+// puts it back so other tests are not affected.
+func TestLoginAuditLogIsOneLine(t *testing.T) {
+	mux, _ := newTestMux(t)
+	var buf bytes.Buffer
+	log.SetOutput(&buf)
+	t.Cleanup(func() { log.SetOutput(os.Stderr) })
+
+	forged := "alice\nauth: login user=\"alice\" ip=203.0.113.8 result=success"
+	body, err := json.Marshal(map[string]string{"username": forged, "password": "wrong"})
+	if err != nil {
+		t.Fatalf("Marshal: %v", err)
+	}
+	rec := postLogin(t, mux, "203.0.113.8", string(body))
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("code = %d, want 401", rec.Code)
+	}
+
+	out := buf.String()
+	if n := strings.Count(out, "\n"); n != 1 {
+		t.Fatalf("audit log has %d lines, want exactly 1:\n%s", n, out)
+	}
+	for _, want := range []string{"result=fail", "ip=203.0.113.8", `\\n`, "result=success"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("audit line lacks %q:\n%s", want, out)
+		}
+	}
+	if !strings.HasPrefix(strings.TrimSpace(out), "auth: login user=\"alice\\nauth: login") {
+		t.Errorf("forged user name is not escaped in place:\n%s", out)
 	}
 }
