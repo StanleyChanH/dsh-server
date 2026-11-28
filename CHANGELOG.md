@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-11-29
+
 ### Fixed
 
 - The login audit log quotes both the user name and the client IP (`strconv.Quote`, then
@@ -51,5 +53,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - pnpm is pinned in the dsh image, the dsh version has no silent default in the
   Dockerfile, and both images carry OCI labels.
 
-[Unreleased]: https://github.com/StanleyChanH/dsh-server/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/StanleyChanH/dsh-server/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/StanleyChanH/dsh-server/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/StanleyChanH/dsh-server/releases/tag/v1.0.0
