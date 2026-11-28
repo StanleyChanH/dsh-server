@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-29
+
 ### Added
 
 - Initial public revision of the stack: caddy, auth-gate and dsh under Docker Compose,
@@ -15,6 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   the design record.
 - Continuous integration: Go format, vet and race tests; ShellCheck; hadolint; Compose and
   Caddyfile validation; image builds.
+- Static analysis with CodeQL (`security-extended`) for auth-gate and for the workflows
+  themselves, on every push, pull request and weekly schedule.
 - A documented update procedure (recreate containers, never only restart them), and a
   smoke test that refuses a stack whose token is not being synced.
 - `scripts/check.sh` runs the same checks locally, in containers.
@@ -38,3 +42,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   containers through Compose, so it works for any project or directory name.
 - pnpm is pinned in the dsh image, the dsh version has no silent default in the
   Dockerfile, and both images carry OCI labels.
+
+[Unreleased]: https://github.com/StanleyChanH/dsh-server/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/StanleyChanH/dsh-server/releases/tag/v1.0.0
