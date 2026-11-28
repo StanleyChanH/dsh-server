@@ -591,7 +591,8 @@ func TestQuoteLog(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := quoteLog(tt.in); got != tt.want {
+			got := quoteLog(tt.in)
+			if got != tt.want {
 				t.Fatalf("quoteLog(%q) = %s, want %s", tt.in, got, tt.want)
 			}
 			if strings.ContainsAny(got, "\n\r") {

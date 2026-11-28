@@ -92,6 +92,7 @@ func quoteLog(s string) string {
 	b.WriteByte('"')
 	return b.String()
 }
+
 // loginSubmit handles POST /auth/login: JSON {username,password}.
 // Order: cap the body -> rate limit (a refusal says nothing about whether the
 // credentials were right) -> check the credentials -> on success, reset the
