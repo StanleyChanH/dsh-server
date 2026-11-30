@@ -421,13 +421,16 @@ if [ "$tunnel" = 1 ]; then
     # one login attempt with a wrong password, under a name no other attempt
     # uses. Prints nothing when no log line shows up; probe_code then holds
     # what the attempt answered. -k: the private listener uses the internal CA.
+    # Since 1.0.1 the audit log quotes the address (strconv.Quote, against
+    # forged log lines), so a plain address shows up as "172.18.0.2"; both
+    # forms are read, and an address with a quote in it cannot match either.
     counted_address() {
         local name="xff-$RANDOM-$RANDOM" ip i
         probe_code=$(in_dsh -k -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' \
             -d "{\"username\":\"$name\",\"password\":\"wrong\"}" "$@" 2>/dev/null || true)
         ip=""
         for i in 1 2 3 4 5; do
-            ip=$(docker compose logs --no-color auth-gate 2>/dev/null | grep -F "user=\"$name\"" | tail -1 | sed -n 's/.* ip=\([^ ]*\) result=.*/\1/p' || true)
+            ip=$(docker compose logs --no-color auth-gate 2>/dev/null | grep -F "user=\"$name\"" | tail -1 | sed -n 's/.* ip="\{0,1\}\([^" ]*\)"\{0,1\} result=.*/\1/p' || true)
             [ -n "$ip" ] && break
             sleep 1
         done
