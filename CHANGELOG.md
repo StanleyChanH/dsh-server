@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Security
+
+- auth-gate builds with Go 1.27 and `golang.org/x/crypto` 0.59.0 (was Go 1.24 and 0.48.0).
+  0.48.0 carries 13 published advisories (CVE-2026-39827 to 39835, 42508, 46595 to 46598),
+  all in the SSH, agent-forwarding and certificate code that auth-gate does not use (it
+  only hashes passwords with bcrypt), so none was reachable through the login gate. The
+  dependency graph flagged them all the same. Dependabot no longer skips newer x/crypto
+  releases, now that the build image is current.
+
 ## [1.0.1] - 2026-11-29
 
 ### Fixed

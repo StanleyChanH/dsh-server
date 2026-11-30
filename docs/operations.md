@@ -60,7 +60,7 @@ member browser --https--> caddy (publishes 80/443, TLS internal)
   docker tag  <mirror>/gcr.io/distroless/static:latest gcr.io/distroless/static:latest
   ```
 
-  The other bases (`golang:1.24-alpine`, `node:24-slim`, `caddy:2.10-alpine`) come from
+  The other bases (`golang:1.27-alpine`, `node:24-slim`, `caddy:2.10-alpine`) come from
   Docker Hub. The Go module proxy for the auth-gate build stage defaults to
   `https://goproxy.cn,direct`; override it with `GOPROXY` in `.env`.
 

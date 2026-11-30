@@ -49,7 +49,7 @@ dsh（DeepSeek Harness）agent 常驻服务：docker compose 三服务栈。成�
   docker tag  <镜像代理>/gcr.io/distroless/static:latest gcr.io/distroless/static:latest
   ```
 
-  其余基底（`golang:1.24-alpine`、`node:24-slim`、`caddy:2.10-alpine`）来自 Docker Hub。
+  其余基底（`golang:1.27-alpine`、`node:24-slim`、`caddy:2.10-alpine`）来自 Docker Hub。
   auth-gate 构建阶段的 Go 模块代理默认 `https://goproxy.cn,direct`，可用 `.env` 的
   `GOPROXY` 覆盖（Dockerfile 已接）。
 
