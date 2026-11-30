@@ -43,7 +43,7 @@ The groups are:
 
 | Group | What it runs |
 | --- | --- |
-| `go` | `gofmt -l`, `go vet`, `go test` for auth-gate, in `golang:1.24-alpine` |
+| `go` | `gofmt -l`, `go vet`, `go test` for auth-gate, in `golang:1.27-alpine` |
 | `shell` | ShellCheck on `scripts/*.sh` and `dsh/entrypoint.sh`, and the arguments the dsh entrypoint hands to dsh |
 | `dockerfile` | hadolint on both Dockerfiles, with `.hadolint.yaml` |
 | `config` | compose renders with the template values, the required variables are really required, the Caddyfile validates with `DSH_TRUSTED_HOST` and fails without it, each of its listeners hands the backends the right client address, and `compose.tunnel.yml` keeps cloudflared to its own network |
@@ -60,7 +60,7 @@ Two environment details:
   proxy for the `RUN` steps, export `LAN_PROXY` (and `NO_PROXY`) first: the `image` group
   passes them into the dsh build the way `docker compose build` does.
 
-If you have Go 1.24 or newer installed, the Go checks also run directly:
+If you have Go 1.27 or newer installed, the Go checks also run directly:
 
 ```sh
 cd auth-gate
@@ -124,11 +124,13 @@ reworked together with the planned login-page redesign.
 - **dsh** (`DSH_VERSION` in `.env.example`): bump it only to a version you have run the
   smoke test with, and say so in the commit. Upgrades are deliberate, one version at a
   time.
-- **Go and x/crypto**: the build image is `golang:1.24-alpine`, and
-  `golang.org/x/crypto` is pinned at 0.48.0, the newest release that builds with Go 1.24
-  (from 0.49.0 on it needs Go 1.25 or newer). Dependabot is told to skip newer x/crypto
-  releases for that reason. To take one, bump the Go image in `auth-gate/Dockerfile` in
-  the same change. Any other dependency bump that needs a newer Go works the same way.
+- **Go and x/crypto**: the build image is `golang:1.27-alpine` and `go` in
+  `auth-gate/go.mod` names the same major version. x/crypto is not pinned beyond that:
+  Dependabot opens a pull request for each release, and CI runs it. From time to time an
+  x/crypto release needs a newer Go (0.57.0 was the first to need 1.26); such a pull
+  request fails CI until the Go image, `go` in go.mod and the dependency are bumped
+  together. Go only supports its two latest releases, so do not stay on an older one to
+  avoid the bump.
 - **pnpm, gh, mnemon** in `dsh/Dockerfile`: pinned on purpose. For gh, change `GH_VERSION`
   and the sha256 together.
 - **cloudflared** in `compose.tunnel.yml`: pinned on purpose. To bump it, change the tag,

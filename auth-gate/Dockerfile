@@ -1,7 +1,7 @@
 # Build stage: a static binary (CGO is off, because the runtime stage is
 # distroless and has no libc). GOPROXY can be overridden through compose.yml
 # (.env); the default mirror is fast from mainland China.
-FROM golang:1.24-alpine AS build
+FROM golang:1.27-alpine AS build
 ARG GOPROXY=https://goproxy.cn,direct
 ENV CGO_ENABLED=0 GOPROXY=${GOPROXY}
 WORKDIR /app
