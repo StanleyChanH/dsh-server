@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-11-30
+
 ### Security
 
 - auth-gate builds with Go 1.27 and `golang.org/x/crypto` 0.59.0 (was Go 1.24 and 0.48.0).
