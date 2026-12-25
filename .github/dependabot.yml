@@ -14,3 +14,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # init and analyze must move together: CodeQL refuses a workflow whose
+    # github/codeql-action steps run different versions, so keep both in one PR.
+    groups:
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"
